@@ -341,12 +341,14 @@ export const renderSheet = (
             if (clickables) allClickables.push(...clickables);
         }
 
+        const lastVisibleColumn = visibleCells.columns.reduce((a, b) => Math.max(a, b), 0);
+
         // Column header groups
         for (let i = 0; i < maxColumnLevels; ++i) {
             const firstFrozen = columns[0];
             const firstNonFrozen = freezeColumns ? columns[freezeColumns] : null;
 
-            const renderColumnGroup = (start: number, partial: number = start) => {
+            const renderColumnGroup = (start: number, partialStart: number = start) => {
                 const span = columnHeaderSpans(start, i);
                 if (span < 1) return;
 
@@ -376,8 +378,10 @@ export const renderSheet = (
                     ...selectedStyle,
                 };
 
-                const left = columnToPixel(partial);
-                let right = columnToPixel(end, 1);
+                const partialEnd = Math.min(end, lastVisibleColumn);
+
+                const left = columnToPixel(partialStart);
+                let right = columnToPixel(partialEnd, 1);
                 if (start < freezeColumns && end > freezeColumns) {
                     right = Math.max(right, columnToPixel(freezeColumns - 1, 1));
                 }
